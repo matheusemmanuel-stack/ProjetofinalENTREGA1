@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ titulo }} | Cortes House{% endblock %}
+
+{% block content %}
+<main class="painel-container">
+
+    <h1>{{ titulo }}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div>
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% for error in field.errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <button type="submit">Salvar</button>
+    </form>
+
+    <a href="{% url 'painel' %}">Voltar ao painel</a>
+
+</main>
+{% endblock %}

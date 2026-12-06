@@ -1,0 +1,88 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Painel administrativo | Cortes House{% endblock %}
+
+{% block content %}
+<main class="painel-container">
+
+    <h1>Painel administrativo</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" action="{% url 'sair' %}">
+        {% csrf_token %}
+        <button type="submit">Sair</button>
+    </form>
+
+    <section>
+        <h2>Gerenciar cortes</h2>
+
+        <a href="{% url 'cadastrar_corte' %}">
+            Cadastrar novo corte
+        </a>
+
+        {% for corte in cortes %}
+            <article>
+                <h3>{{ corte.nome }}</h3>
+
+                <p>Preço: R$ {{ corte.preco|floatformat:2 }}</p>
+                <p>Duração: {{ corte.duracao }} minutos</p>
+
+                <p>
+                    Status:
+                    {% if corte.ativo %}
+                        Ativo
+                    {% else %}
+                        Inativo
+                    {% endif %}
+                </p>
+
+                <a href="{% url 'editar_corte' corte.pk %}">
+                    Editar
+                </a>
+
+                <form method="post"
+                      action="{% url 'alternar_corte' corte.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">
+                        {% if corte.ativo %}
+                            Desativar
+                        {% else %}
+                            Ativar
+                        {% endif %}
+                    </button>
+                </form>
+
+                <form method="post"
+                      action="{% url 'excluir_corte' corte.pk %}"
+                      onsubmit="return confirm('Deseja excluir este corte?');">
+                    {% csrf_token %}
+                    <button type="submit">Excluir</button>
+                </form>
+            </article>
+        {% empty %}
+            <p>Nenhum corte cadastrado.</p>
+        {% endfor %}
+    </section>
+
+    <section>
+        <h2>Agendamentos</h2>
+
+        {% for agendamento in agendamentos %}
+            <article>
+                <p>Cliente: {{ agendamento.nome_cliente }}</p>
+                <p>Corte: {{ agendamento.corte.nome }}</p>
+                <p>Data: {{ agendamento.data|date:"d/m/Y" }}</p>
+                <p>Horário: {{ agendamento.horario|time:"H:i" }}</p>
+            </article>
+        {% empty %}
+            <p>Nenhum agendamento registrado.</p>
+        {% endfor %}
+    </section>
+
+</main>
+{% endblock %}

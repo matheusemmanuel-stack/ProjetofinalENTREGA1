@@ -18,13 +18,19 @@
                 CORTES<span>HOUSE</span>
             </a>
 
-            <ul class="nav-links">
-                <li><a href="{% url 'home' %}">Início</a></li>
-                <li><a href="{% url 'cortes' %}">Cortes</a></li>
-                <li><a href="{% url 'agendamento' %}">Agendamento</a></li>
-                <li><a href="{% url 'contato' %}">Contato</a></li>
-                <li><a href="{% url 'login' %}">Área do barbeiro</a></li>
-            </ul>
+    <ul class="nav-links">
+        <li><a href="{% url 'home' %}">Início</a></li>
+        <li><a href="{% url 'cortes' %}">Cortes</a></li>
+        <li><a href="{% url 'agendamento' %}">Agendamento</a></li>
+        <li><a href="{% url 'contato' %}">Contato</a></li>
+
+        {% if request.user.is_authenticated and request.user.is_staff %}
+            <li><a href="{% url 'painel' %}">Painel</a></li>
+        {% else %}
+            <li><a href="{% url 'login' %}">Área do barbeiro</a></li>
+        {% endif %}
+    </ul>
+
 
             <a href="{% url 'agendamento' %}" class="btn-primary nav-button">
                 Agendar horário
