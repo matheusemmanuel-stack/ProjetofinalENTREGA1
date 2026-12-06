@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Login | Cortes House{% endblock %}
+
+{% block content %}
+<main class="login-container">
+    <section class="login-card">
+        <h1>Acesso do barbeiro</h1>
+
+        <p>Entre com suas credenciais para acessar o painel.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="mensagem">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div>
+                <label for="username">Usuário</label>
+                <input
+                    type="text"
+                    name="username"
+                    id="username"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="password">Senha</label>
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    required
+                >
+            </div>
+
+            <button type="submit">Entrar</button>
+        </form>
+    </section>
+</main>
+{% endblock %}
