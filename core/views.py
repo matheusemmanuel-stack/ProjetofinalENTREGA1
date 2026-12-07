@@ -1,15 +1,14 @@
-from django.shortcuts import render, redirect
+from datetime import datetime, time, timedelta
+
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import user_passes_test
-from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_POST
+from django.utils import timezone
+
 from .models import Corte, Agendamento
 from .forms import AgendamentoForm, CorteForm
-
-
-from .models import Corte
-from .forms import AgendamentoForm
 
 def home(request):
     return render(request, 'core/home.html')
@@ -156,3 +155,103 @@ def excluir_corte(request, pk):
 
     return redirect('painel')
 
+def disponibilidade(request):
+
+    cortes = Corte.objects.filter(ativo=True)
+
+    data_selecionada = request.GET.get('data')
+    corte_selecionado = request.GET.get('corte')
+
+    horarios = []
+
+    if data_selecionada and corte_selecionado:
+
+        try:
+            data = datetime.strptime(
+                data_selecionada,
+                '%Y-%m-%d'
+            ).date()
+
+            corte = cortes.get(pk=corte_selecionado)
+
+            inicio_funcionamento = time(9, 0)
+            fim_funcionamento = time(18, 0)
+
+            inicio_expediente = datetime.combine(
+                data,
+                inicio_funcionamento
+            )
+
+            fim_expediente = datetime.combine(
+                data,
+                fim_funcionamento
+            )
+
+            agendamentos = Agendamento.objects.filter(
+                data=data
+            ).select_related('corte')
+
+            agora = timezone.localtime()
+
+            horario_atual = None
+
+            if data == timezone.localdate():
+                horario_atual = agora.replace(
+                    second=0,
+                    microsecond=0
+                ).replace(tzinfo=None)
+
+            intervalo = timedelta(minutes=30)
+            duracao = timedelta(minutes=corte.duracao)
+
+            horario = inicio_expediente
+
+            while horario + duracao <= fim_expediente:
+
+                fim_horario = horario + duracao
+
+                ocupado = False
+
+                for agendamento in agendamentos:
+
+                    inicio_existente = datetime.combine(
+                        agendamento.data,
+                        agendamento.horario
+                    )
+
+                    fim_existente = inicio_existente + timedelta(
+                        minutes=agendamento.corte.duracao
+                    )
+
+                    if (
+                        horario < fim_existente
+                        and fim_horario > inicio_existente
+                    ):
+                        ocupado = True
+                        break
+
+                if (
+                    horario_atual
+                    and horario <= horario_atual
+                ):
+                    ocupado = True
+
+                horarios.append({
+                    'horario': horario.time(),
+                    'disponivel': not ocupado,
+                })
+
+                horario += intervalo
+
+        except (ValueError, Corte.DoesNotExist):
+            messages.error(
+                request,
+                'Selecione uma data e um corte válidos.'
+            )
+
+    return render(request, 'core/disponibilidade.html', {
+        'cortes': cortes,
+        'horarios': horarios,
+        'data_selecionada': data_selecionada,
+        'corte_selecionado': corte_selecionado,
+    })

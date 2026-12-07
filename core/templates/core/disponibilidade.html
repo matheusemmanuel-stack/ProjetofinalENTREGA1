@@ -1,0 +1,84 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Disponibilidade | Cortes House{% endblock %}
+
+{% block content %}
+
+<main class="disponibilidade-container">
+
+    <h1>Consultar disponibilidade</h1>
+
+    <p>
+        Escolha o corte e a data para consultar os horários.
+    </p>
+
+    <form method="get">
+
+        <div>
+            <label for="corte">Corte</label>
+
+            <select name="corte" id="corte" required>
+                <option value="">Selecione um corte</option>
+
+                {% for corte in cortes %}
+                    <option
+                        value="{{ corte.id }}"
+                        {% if corte_selecionado == corte.id|stringformat:"s" %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ corte.nome }} - {{ corte.duracao }} minutos
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="data">Data</label>
+
+            <input
+                type="date"
+                name="data"
+                id="data"
+                value="{{ data_selecionada }}"
+                required
+            >
+        </div>
+
+        <button type="submit">
+            Consultar horários
+        </button>
+
+    </form>
+
+    {% if horarios %}
+
+        <h2>Horários encontrados</h2>
+
+        {% for item in horarios %}
+
+            <div>
+                {{ item.horario|time:"H:i" }}
+
+                {% if item.disponivel %}
+                    <span> — Disponível</span>
+                {% else %}
+                    <span> — Ocupado</span>
+                {% endif %}
+            </div>
+
+        {% endfor %}
+
+    {% elif data_selecionada and corte_selecionado %}
+
+        <p>Nenhum horário disponível para os dados selecionados.</p>
+
+    {% endif %}
+
+    <a href="{% url 'agendamento' %}">
+        Ir para agendamento
+    </a>
+
+</main>
+
+{% endblock %}
