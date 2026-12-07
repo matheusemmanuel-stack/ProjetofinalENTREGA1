@@ -1,6 +1,6 @@
 from django import forms
 from django.utils import timezone
-from .models import Agendamento
+from .models import Agendamento, Corte
 from datetime import datetime, timedelta
 
 
@@ -35,7 +35,6 @@ class AgendamentoForm(forms.ModelForm):
         horario = cleaned_data.get('horario')
         corte = cleaned_data.get('corte')
 
-        # Mantém validações anteriores de data/horário passado...
 
         if data and horario and corte:
             inicio_novo = datetime.combine(data, horario)
@@ -56,3 +55,25 @@ class AgendamentoForm(forms.ModelForm):
                     break
 
         return cleaned_data
+
+class CorteForm(forms.ModelForm):
+    class Meta:
+        model = Corte
+        fields = ['nome', 'descricao', 'preco', 'duracao', 'ativo']
+
+        labels = {
+            'nome': 'Nome do corte',
+            'descricao': 'Descrição',
+            'preco': 'Preço',
+            'duracao': 'Duração em minutos',
+            'ativo': 'Disponível para agendamento',
+        }
+
+        widgets = {
+            'nome': forms.TextInput(),
+            'descricao': forms.Textarea(),
+            'preco': forms.NumberInput(attrs={
+                'step': '0.01'
+            }),
+            'duracao': forms.NumberInput(),
+        }
